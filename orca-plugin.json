@@ -1,0 +1,106 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-plugin.v2.schema.json",
+  "manifestVersion": 2,
+  "id": "bot-projects",
+  "name": "Bot Projects",
+  "version": "0.3.0",
+  "author": {
+    "name": "byoungholee0821",
+    "url": "https://github.com/byoungholee0821"
+  },
+  "repository": "https://github.com/byoungholee0821/orca-bot-projects",
+  "homepage": "https://github.com/byoungholee0821/orca-bot-projects",
+  "license": "MIT",
+  "description": "Browse every project linked to your Orca Bot in per-project collapsible dropdowns in the right sidebar. Auto-discovers attached projects (plus manual workspace or folder additions), opens files directly in their project workspace with a one-click Back-to-Bot return, and provides full right-click file actions and cross-project drag-and-drop.",
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Bot Projects right-sidebar panel beside an Orca Bot chat, showing project dropdowns, file tree, and right-click context menu (demo data)."
+  },
+  "screenshots": [
+    {
+      "path": "assets/screenshot-dropdown.png",
+      "alt": "Bot Projects panel with per-project dropdowns and the manual add drawer for Orca workspaces or local folders (demo data).",
+      "caption": "Auto-linked project dropdowns plus manual workspace and folder additions (demo data).",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshot-dnd.png",
+      "alt": "Bot Projects panel showing the cross-project drag-and-drop Move or Copy confirmation dialog between linked projects (demo data).",
+      "caption": "Drag and drop files within a project or across linked projects with Move/Copy confirmation (demo data).",
+      "theme": "dark"
+    },
+    {
+      "path": "assets/screenshot-light.png",
+      "alt": "Bot Projects panel in Orca light theme with expanded linked project trees styled with native theme tokens (demo data).",
+      "caption": "Follows Orca light and dark themes automatically using --orca-* tokens (demo data).",
+      "theme": "light"
+    }
+  ],
+  "engines": {
+    "orca": ">=1.4.248"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "panels": [
+      {
+        "id": "bot-projects",
+        "title": "Bot Projects",
+        "icon": "folder",
+        "entry": "src/panel.html",
+        "ui": "html"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "workspace.created"
+      },
+      {
+        "on": "workspace.removed"
+      }
+    ],
+    "settings": [
+      {
+        "key": "profileDbPath",
+        "title": "Orca Profile DB Path",
+        "description": "Leave empty to auto-detect the local default profile DB (~/.config/orca/profiles/local-default/profile-state.db) in read-only mode.",
+        "type": "string",
+        "default": "",
+        "placeholder": "~/.config/orca/profiles/local-default/profile-state.db"
+      },
+      {
+        "key": "showHiddenFiles",
+        "title": "Show Hidden Files",
+        "description": "Include dotfiles and dot-directories (e.g. .env, .github) in project file trees.",
+        "type": "boolean",
+        "default": false
+      },
+      {
+        "key": "excludePatterns",
+        "title": "Excluded Folder Names",
+        "description": "Comma-separated folder names excluded from directory listings.",
+        "type": "string",
+        "default": "node_modules,.git,.venv,__pycache__,dist,build,.next,.cache"
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "storage:own"
+    },
+    {
+      "kind": "settings:own"
+    }
+  ]
+}
