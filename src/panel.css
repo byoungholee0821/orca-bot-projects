@@ -338,6 +338,8 @@ body {
   color: var(--orca-accent-foreground);
 }
 
+.project-header[data-dragging='true'],
+.project-path-bar[data-dragging='true'],
 .tree-row[data-dragging='true'] {
   opacity: 0.42;
 }
@@ -410,6 +412,11 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: grab;
+}
+
+.project-path-bar:active {
+  cursor: grabbing;
 }
 
 /* 파일 트리 행 */

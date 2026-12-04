@@ -843,6 +843,33 @@ function clearDragState(): void {
   }
 }
 
+/**
+ * 최상위 프로젝트 헤더 및 경로 표시줄을 Orca 챗창 입력란 등으로 드래그할 때
+ * 프로젝트 절대 경로를 text/plain으로 전달한다.
+ * - activeDrag는 비워 두어 패널 내부 이동/복사 드롭 대상으로 처리되지 않도록 한다.
+ * - text/x-orca-file-path는 설정하지 않아 다른 워크스페이스 챗창 거부 및
+ *   네이티브 FileExplorer의 폴더 이동 오작동을 방지한다.
+ */
+function bindProjectPathDrag(el: HTMLElement, projectPath: string): void {
+  el.draggable = true
+  el.addEventListener('dragstart', (e) => {
+    if (e.target instanceof Element && e.target.closest('button')) {
+      e.preventDefault()
+      return
+    }
+    closeContextMenu()
+    activeDrag = null
+    el.setAttribute('data-dragging', 'true')
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'copy'
+      e.dataTransfer.setData('text/plain', projectPath)
+    }
+  })
+  el.addEventListener('dragend', () => {
+    clearDragState()
+  })
+}
+
 function scheduleAutoExpand(key: string, action: () => void): void {
   if (autoExpandKey === key) return
   clearAutoExpand()
@@ -2046,9 +2073,11 @@ function render(): void {
 
         const projHeader = document.createElement('div')
         projHeader.className = 'project-header'
+        projHeader.title = `${project.path} (챗창으로 드래그하여 경로 입력)`
         if (contextTarget?.kind === 'project' && contextTarget.project.id === project.id) {
           projHeader.setAttribute('data-context-target', 'true')
         }
+        bindProjectPathDrag(projHeader, project.path)
 
         projHeader.appendChild(makeIcon('chevron', isOpen ? 'chevron open' : 'chevron'))
         projHeader.appendChild(makeIcon(isOpen ? 'folderOpen' : 'folder'))
@@ -2167,7 +2196,8 @@ function render(): void {
           const pathBar = document.createElement('div')
           pathBar.className = 'project-path-bar'
           pathBar.textContent = compactPath(project.path)
-          pathBar.title = project.path
+          pathBar.title = `${project.path} (챗창으로 드래그하여 경로 입력)`
+          bindProjectPathDrag(pathBar, project.path)
           body.appendChild(pathBar)
 
           if (!project.exists) {
